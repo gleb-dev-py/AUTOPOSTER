@@ -101,6 +101,12 @@ class EventListTests(TestCase):
         self.assertContains(response, 'Запланированных мероприятий пока нет.')
         self.assertNotContains(response, 'Прошедшие мероприятия')
 
+    def test_public_page_has_no_login_or_registration_link(self):
+        response = self.client.get(self.url)
+        self.assertNotContains(response, '/admin/')
+        self.assertNotContains(response, 'Вход для преподавателей')
+        self.assertNotContains(response, 'Регистрация')
+
     def test_event_date_formatted_in_moscow_time(self):
         make_event(
             title='Ночное мероприятие',
