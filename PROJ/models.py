@@ -8,6 +8,7 @@ class Event(models.Model):
     location = models.CharField(max_length=255, verbose_name='Аудитория или ссылка')
     description = models.TextField(verbose_name='Описание мероприятия')
     is_published = models.BooleanField(default=True, verbose_name='Опубликовано')
+    image = models.ImageField(upload_to='events/', blank=True, null=True, verbose_name='Фото')
 
     class Meta:
         verbose_name = 'Мероприятие'

@@ -111,6 +111,26 @@ class EventListTests(TestCase):
         self.assertNotContains(response, 'Вход для преподавателей')
         self.assertNotContains(response, 'Регистрация')
 
+    def test_upcoming_event_with_photo_shows_image(self):
+        make_event(title='С фото', image='events/photo.jpg')
+        response = self.client.get(self.url)
+        self.assertContains(response, 'src="/media/events/photo.jpg"')
+        self.assertContains(response, 'class="photo"')
+
+    def test_past_event_with_photo_shows_image(self):
+        make_event(
+            title='Прошлое с фото',
+            event_date=timezone.now() - timedelta(days=1),
+            image='events/past.jpg',
+        )
+        response = self.client.get(self.url)
+        self.assertContains(response, 'src="/media/events/past.jpg"')
+
+    def test_event_without_photo_renders_no_image(self):
+        make_event(title='Без фото')
+        response = self.client.get(self.url)
+        self.assertNotContains(response, 'class="photo"')
+
     def test_header_has_logo_and_university_brand(self):
         response = self.client.get(self.url)
         self.assertContains(response, 'PROJ/logo.png')

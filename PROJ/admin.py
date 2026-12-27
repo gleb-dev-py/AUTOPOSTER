@@ -8,7 +8,7 @@ admin.site.index_title = 'Публикация мероприятий'
 
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
-    list_display = ('title', 'event_date', 'location', 'is_published')
+    list_display = ('title', 'event_date', 'location', 'is_published', 'image')
     list_editable = ('is_published',)
     ordering = ('-event_date',)
 

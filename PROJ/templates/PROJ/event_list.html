@@ -17,6 +17,7 @@
         .card.past { border-left-color: #9aa5b1; opacity: 0.8; }
         .meta { color: #52606d; font-size: 14px; margin: 6px 0 10px; }
         .desc { white-space: pre-line; line-height: 1.5; margin: 0; }
+        .photo { display: block; width: 100%; max-height: 320px; object-fit: cover; border-radius: 6px; margin-bottom: 12px; }
     </style>
 </head>
 <body>
@@ -35,6 +36,7 @@
         <h2>Предстоящие мероприятия</h2>
         {% for event in upcoming %}
             <div class="card">
+                {% if event.image %}<img src="{{ event.image.url }}" alt="{{ event.title }}" class="photo">{% endif %}
                 <h3 style="margin: 0;">{{ event.title }}</h3>
                 <div class="meta">
                      <strong>{{ event.event_date|date:"d.m.Y в H:i" }}</strong> &nbsp;|&nbsp; 📍 {{ event.location }}
@@ -49,6 +51,7 @@
             <h2 style="margin-top: 36px;">Прошедшие мероприятия</h2>
             {% for event in past %}
                 <div class="card past">
+                    {% if event.image %}<img src="{{ event.image.url }}" alt="{{ event.title }}" class="photo">{% endif %}
                     <h4 style="margin: 0;">{{ event.title }}</h4>
                     <div class="meta"> {{ event.event_date|date:"d.m.Y в H:i" }} &nbsp;|&nbsp; 📍 {{ event.location }}</div>
                     <p class="desc">{{ event.description }}</p>
