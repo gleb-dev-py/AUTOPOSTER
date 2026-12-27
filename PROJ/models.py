@@ -1,6 +1,4 @@
 from django.db import models
-
-from django.db import models
 from django.utils import timezone
 
 
@@ -17,6 +15,5 @@ class Event(models.Model):
         ordering = ['event_date']
 
     def __str__(self):
-        return f"{self.title} ({self.event_date.strftime('%d.%m.%Y')})"
-
-# Create your models here.
+        local_date = timezone.localtime(self.event_date)
+        return f"{self.title} ({local_date.strftime('%d.%m.%Y')})"
