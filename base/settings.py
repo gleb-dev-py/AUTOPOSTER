@@ -47,7 +47,9 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'cloudinary_storage',
     'django.contrib.staticfiles',
+    'cloudinary',
     'PROJ',
 ]
 
@@ -131,9 +133,18 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'  # <-- ADDED
 STORAGES = {  # <-- ADDED
+    'default': {
+        'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage',
+    },
     'staticfiles': {
         'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
     },
+}
+
+# Cloudinary reads its credentials from the CLOUDINARY_URL environment variable
+# (cloudinary://API_KEY:API_SECRET@CLOUD_NAME).
+CLOUDINARY_STORAGE = {
+    'SECURE': True,
 }
 
 

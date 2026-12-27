@@ -3,3 +3,6 @@ gunicorn
 whitenoise
 dj-database-url
 psycopg2-binary
+cloudinary==1.49.0
+django-cloudinary-storage==0.4.1
+Pillow
