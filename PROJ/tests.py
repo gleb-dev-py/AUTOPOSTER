@@ -107,6 +107,11 @@ class EventListTests(TestCase):
         self.assertNotContains(response, 'Вход для преподавателей')
         self.assertNotContains(response, 'Регистрация')
 
+    def test_header_has_logo_and_university_brand(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'PROJ/logo.png')
+        self.assertContains(response, 'УО «БГЭУ»')
+
     def test_event_date_formatted_in_moscow_time(self):
         make_event(
             title='Ночное мероприятие',
