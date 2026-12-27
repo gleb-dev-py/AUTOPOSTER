@@ -2,6 +2,7 @@
 set -o errexit
 
 python manage.py migrate --noinput
+python manage.py seed_examples
 
 # Create the admin account if its variables are set and it does not exist yet.
 if [ -n "$DJANGO_SUPERUSER_PASSWORD" ]; then

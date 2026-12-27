@@ -110,6 +110,22 @@ class EventListTests(TestCase):
         self.assertContains(response, '01.01.2027 в 01:30')
 
 
+class SeedExamplesCommandTests(TestCase):
+    def test_creates_two_upcoming_events_when_empty(self):
+        from django.core.management import call_command
+        call_command('seed_examples')
+        self.assertEqual(Event.objects.count(), 2)
+        for event in Event.objects.all():
+            self.assertTrue(event.is_published)
+            self.assertGreater(event.event_date, timezone.now())
+
+    def test_does_nothing_when_events_exist(self):
+        from django.core.management import call_command
+        existing = make_event(title='Существующее')
+        call_command('seed_examples')
+        self.assertEqual(list(Event.objects.all()), [existing])
+
+
 class EventAdminTests(TestCase):
     def test_event_registered(self):
         self.assertIn(Event, admin.site._registry)
