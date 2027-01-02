@@ -11,12 +11,39 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+import sys
 
 from pathlib import Path
 import dj_database_url
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent
+# Paths when running from source vs. inside a PyInstaller bundle.
+IS_FROZEN = getattr(sys, "frozen", False)
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", PROJECT_DIR))
+BASE_DIR = BUNDLE_DIR
+
+
+def get_default_data_dir() -> Path:
+    """Return the per-user writable directory for database, media and logs."""
+    if sys.platform == "win32":
+        root = os.environ.get("LOCALAPPDATA")
+        base = Path(root) if root else Path.home() / "AppData" / "Local"
+        return base / "PROJ"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "PROJ"
+    return Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local" / "share"))) / "PROJ"
+
+
+if os.environ.get("PROJ_DATA_DIR"):
+    DATA_DIR = Path(os.environ["PROJ_DATA_DIR"]).expanduser().resolve()
+elif IS_FROZEN:
+    DATA_DIR = get_default_data_dir()
+else:
+    DATA_DIR = PROJECT_DIR
+
+if IS_FROZEN or os.environ.get("PROJ_DATA_DIR"):
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    (DATA_DIR / "media").mkdir(parents=True, exist_ok=True)
 
 
 # Quick-start development settings - unsuitable for production
@@ -26,7 +53,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get("SECRET_KEY", "local-dev-only-key")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = "RENDER" not in os.environ
+DEBUG = os.environ.get(
+    "DJANGO_DEBUG", "0" if (IS_FROZEN or "RENDER" in os.environ) else "1"
+) == "1"
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
@@ -41,17 +70,27 @@ if RENDER_EXTERNAL_HOSTNAME:
 
 # Application definition
 
+# Cloudinary media storage is only used when credentials are configured and the
+# package is installed. On a PC the app stores uploaded images locally in DATA_DIR.
+try:
+    import cloudinary_storage  # noqa: F401
+    _HAS_CLOUDINARY_STORAGE = True
+except ImportError:
+    _HAS_CLOUDINARY_STORAGE = False
+
+USE_CLOUDINARY = bool(os.environ.get("CLOUDINARY_URL") and _HAS_CLOUDINARY_STORAGE)
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
-    'cloudinary_storage',
     'django.contrib.staticfiles',
-    'cloudinary',
     'PROJ',
 ]
+if USE_CLOUDINARY:
+    INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -87,12 +126,17 @@ WSGI_APPLICATION = 'base.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=600,
-    )
-}
+if os.environ.get("DATABASE_URL"):
+    DATABASES = {
+        'default': dj_database_url.config(conn_max_age=600)
+    }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': DATA_DIR / 'db.sqlite3',
+        }
+    }
 
 
 
@@ -131,10 +175,14 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
-STATIC_ROOT = BASE_DIR / 'staticfiles'  # <-- ADDED
-STORAGES = {  # <-- ADDED
+STATIC_ROOT = BUNDLE_DIR / 'staticfiles'
+STORAGES = {
     'default': {
-        'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage',
+        'BACKEND': (
+            'cloudinary_storage.storage.MediaCloudinaryStorage'
+            if USE_CLOUDINARY
+            else 'django.core.files.storage.FileSystemStorage'
+        ),
     },
     'staticfiles': {
         'BACKEND': (
@@ -145,11 +193,8 @@ STORAGES = {  # <-- ADDED
     },
 }
 
-# Cloudinary reads its credentials from the CLOUDINARY_URL environment variable
-# (cloudinary://API_KEY:API_SECRET@CLOUD_NAME).
-CLOUDINARY_STORAGE = {
-    'SECURE': True,
-}
+# On a local PC installation Django serves uploaded media files itself.
+SERVE_MEDIA_LOCALLY = IS_FROZEN or (not DEBUG and not USE_CLOUDINARY)
 
 
 
@@ -163,4 +208,7 @@ MAILERS = {
 }
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = DATA_DIR / 'media'
+
+# Ensure WhiteNoise can write its compression cache during collectstatic.
+WHITENOISE_AUTOREFRESH = True if DEBUG else False

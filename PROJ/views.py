@@ -1,6 +1,6 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.utils import timezone
-from .models import Event
+from .models import Event, PostedText
 
 
 def event_list(request):
@@ -11,6 +11,13 @@ def event_list(request):
     return render(request, 'PROJ/event_list.html', {
         'upcoming': upcoming,
         'past': past,
+        'posted_texts': PostedText.objects.all()[:20],
     })
 
-# Create your views here.
+
+def post_text(request):
+    if request.method == 'POST':
+        text = request.POST.get('text', '').strip()
+        if text:
+            PostedText.objects.create(text=text)
+    return redirect('event_list')

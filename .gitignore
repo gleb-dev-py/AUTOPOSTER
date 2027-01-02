@@ -4,3 +4,7 @@ __pycache__/
 .DS_Store
 staticfiles/
 db.sqlite3
+media/
+build/
+dist/
+dist_installer/

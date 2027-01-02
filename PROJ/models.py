@@ -18,3 +18,16 @@ class Event(models.Model):
     def __str__(self):
         local_date = timezone.localtime(self.event_date)
         return f"{self.title} ({local_date.strftime('%d.%m.%Y')})"
+
+
+class PostedText(models.Model):
+    text = models.TextField(verbose_name='Текст')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата добавления')
+
+    class Meta:
+        verbose_name = 'Добавленный текст'
+        verbose_name_plural = 'Добавленные тексты'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.text[:50]

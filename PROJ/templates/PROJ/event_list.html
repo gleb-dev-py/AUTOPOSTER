@@ -33,6 +33,27 @@
     </header>
 
     <main class="container">
+        <div class="card">
+            <h2 style="margin-top: 0;">Добавить текст</h2>
+            <form action="{% url 'post_text' %}" method="post">
+                {% csrf_token %}
+                <input type="text" name="text" placeholder="Введите текст здесь" required
+                       style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #cbd2d9; border-radius: 6px; box-sizing: border-box; font-size: 14px;">
+                <button type="submit"
+                        style="background: #2e7d32; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-size: 14px; cursor: pointer;">Отправить</button>
+            </form>
+        </div>
+
+        {% if posted_texts %}
+            <h2>Добавленные тексты</h2>
+            {% for item in posted_texts %}
+                <div class="card">
+                    <p class="desc">{{ item.text }}</p>
+                    <div class="meta" style="margin-bottom: 0;">{{ item.created_at|date:"d.m.Y в H:i" }}</div>
+                </div>
+            {% endfor %}
+        {% endif %}
+
         <h2>Предстоящие мероприятия</h2>
         {% for event in upcoming %}
             <div class="card">
