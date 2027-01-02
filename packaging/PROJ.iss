@@ -45,7 +45,7 @@ Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-#if OneFile == 1
+#if OneFile = 1
 Source: "..\dist\PROJ.exe"; DestDir: "{app}"; Flags: ignoreversion
 #else
 Source: "..\dist\PROJ\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

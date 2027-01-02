@@ -145,6 +145,7 @@ def main() -> int:
     if not args.skip_test:
         with tempfile.TemporaryDirectory(prefix="proj-selftest-") as tmp:
             run([str(exe), "--self-test", "--data-dir", tmp])
+        print("Frozen executable self-test PASSED.", flush=True)
 
     if args.installer:
         iscc = find_iscc()
